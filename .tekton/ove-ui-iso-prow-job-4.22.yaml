@@ -10,6 +10,10 @@ spec:
       type: string
       description: Token to authenticate with gangway
       default: gangway-token
+    - name: OVE_ISO_IMAGE_PULL_TOKEN
+      type: string
+      description: Token to authenticate podman pull
+      default: art-agent-installer-iso-image-pull
     - description: 'Snapshot of the application'
       name: SNAPSHOT
       default: '{"components": [{"name":"installer-ove-ui-4-22-art-agent-installer-iso", "containerImage": "quay.io/redhat-user-workloads/ocp-art-tenant/art-agent-installer-iso@sha256:9c753c6a05bdc15269793e96d37735ebfe6f0d74d35bfc2c87cd1967891e9c34"}]}'
@@ -39,6 +43,23 @@ spec:
               catalogImage=$(jq -r '.components[] | select(.name=="installer-ove-ui-4-22-art-agent-installer-iso") | .containerImage' <<< "${SNAPSHOT}")
               echo "Catalog image: ${catalogImage}"
               echo -n "${catalogImage}" > $(results.CATALOG_IMAGE.path)
+    - name: retrieve-iso-pull-secret
+      params:
+      - name: OVE_ISO_IMAGE_PULL_TOKEN
+        value: $(params.OVE_ISO_IMAGE_PULL_TOKEN)
+      taskSpec:
+        params:
+          - name: OVE_ISO_IMAGE_PULL_TOKEN
+        steps:
+          - name: retrieve-iso-pull-secret
+            image: registry.redhat.io/openshift4/ose-cli:latest
+            env:
+              - name: OVE_ISO_IMAGE_PULL_TOKEN
+                value: $(params.OVE_ISO_IMAGE_PULL_TOKEN)
+            script: |
+              #!/bin/bash
+              set -e
+              echo "OVE_ISO_IMAGE_PULL_TOKEN: ${OVE_ISO_IMAGE_PULL_TOKEN}"
     - name: prowjob-ove422
       displayName: "Running prow job $(params.PROWJOB_NAME)"
       timeout: "6h"
