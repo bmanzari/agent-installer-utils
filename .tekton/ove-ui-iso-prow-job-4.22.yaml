@@ -34,7 +34,7 @@ spec:
                 valueFrom:
                   secretKeyRef:
                     name: $(params.OVE_ISO_IMAGE_PULL_TOKEN)
-                    key: ove-ui-image-pull-secret
+                    key: art-agent-installer-iso-image-pull
             script: |
               #!/bin/bash
               set -e
